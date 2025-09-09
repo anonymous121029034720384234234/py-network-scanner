@@ -32,4 +32,3 @@ if __name__ == "__main__":
     scanner = NetworkScanner()
     network = scanner.discover_network_range()
     print(f"Detected network: {network}")
-    
