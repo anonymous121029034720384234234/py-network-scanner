@@ -32,7 +32,7 @@ class NetworkScanner:
         local_ip = self.get_local_ip()
 
         # Hardcoded subnet (from ifconfig: 255.255.255.0 = /24)
-        subnet = "255.255.240.0"
+        subnet = "255.255.255.0"
 
         # Convert to integers for bitwise AND
         ip_int = struct.unpack("!I", socket.inet_aton(local_ip))[0]
@@ -43,9 +43,9 @@ class NetworkScanner:
         network_addr = socket.inet_ntoa(struct.pack("!I", network_int))
 
         print(f"Local IP: {local_ip}")
-        print(f"Network address: {network_addr}/20")
+        print(f"Network address: {network_addr}/24")
 
-        return f"{network_addr}/20"
+        return f"{network_addr}/24"
 
     def ping_sweep(self, network):
         
@@ -60,8 +60,8 @@ class NetworkScanner:
             if sys.platform.contains("win"):
                 cmd = ["ping", "-n", "1", "-n", "1000", ip]
             else:
-                cmd = ["ping", "-c", "1", ip]
-            
+                cmd = ["ping", "-c", "1", "-W", "1", ip]
+
             try:
                 result = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 if result.returncode == 0:
