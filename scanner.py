@@ -75,7 +75,7 @@ class NetworkScanner:
                             return cidr
                         
                         # Alternative: look for dotted decimal netmask
-                        netmask_match = re.search(r'netmask\s+(\d+\.\d+\.\d+\.\d+)', interface)
+                        netmask_match = re.search(r'netmask\s+(\d+\.\d+\.\d+\.\d+)', line)
                         if netmask_match:
                             netmask = netmask_match.group(1)
                             netmask_int = struct.unpack("!I", socket.inet_aton(netmask))[0]
@@ -127,18 +127,27 @@ class NetworkScanner:
         
         return str(network)
 
-    def ping_sweep(self, network):
-        
+    def ping_sweep(self, network, max_hosts=None, progress=True):
+        """Ping sweep with optional host limiting and progress reporting."""
         net = ipaddress.ip_network(network, strict=False)
-
-        print(f"Scanning Network {network}...")
+        hosts = list(net.hosts())
+        
+        if max_hosts and max_hosts < len(hosts):
+            hosts = hosts[:max_hosts]
+            print(f"Limiting scan to first {max_hosts} hosts")
+        
+        total_hosts = len(hosts)
+        print(f"Scanning {total_hosts} hosts in network {network}...")
+        
         found = []
         lock = threading.Lock()
+        completed = 0
 
         def worker(ip):
+            nonlocal completed
             ip = str(ip)
-            if sys.platform.contains("win"):
-                cmd = ["ping", "-n", "1", "-n", "1000", ip]
+            if sys.platform.startswith("win"):
+                cmd = ["ping", "-n", "1", "-w", "1000", ip]
             else:
                 cmd = ["ping", "-c", "1", "-W", "1", ip]
 
@@ -150,20 +159,59 @@ class NetworkScanner:
                         print(f"[+] Host active: {ip}")
             except Exception as e:
                 print(f"Error pinging {ip}: {e}")
+            
+            with lock:
+                completed += 1
+                if progress and completed % 50 == 0:  # Progress every 50 hosts
+                    percent = (completed / total_hosts) * 100
+                    print(f"Progress: {completed}/{total_hosts} ({percent:.1f}%) - Found: {len(found)}")
         
-        with ThreadPoolExecutor(max_workers=100) as executor:
-            futures = [executor.submit(worker, ip) for ip in net.hosts()]
+        max_workers = min(100, total_hosts)  # Don't use more workers than hosts
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = [executor.submit(worker, ip) for ip in hosts]
             for _ in as_completed(futures):
                 pass
 
         self.active_hosts.extend(found)
-        return self.active_hosts
+        return found
 
 if __name__ == "__main__":
     scanner = NetworkScanner()
     network = scanner.discover_network_range()
-    active_hosts = scanner.ping_sweep(network)
-
+    
+    # Calculate total hosts in network
+    net = ipaddress.ip_network(network)
+    total_hosts = net.num_addresses - 2  # Exclude network and broadcast
+    
     print(f"\nDetected network: {network}")
+    print(f"Total hosts in network: {total_hosts}")
+    
+    if total_hosts > 500:
+        print(f"\nWarning: This network is large ({total_hosts} hosts).")
+        print("Scanning all hosts may take a very long time.")
+        print("\nOptions:")
+        print("1. Scan first 100 hosts (recommended for testing)")
+        print("2. Scan first 500 hosts")
+        print("3. Scan all hosts (may take 30-60 minutes)")
+        print("4. Exit")
+        
+        choice = input("\nChoose an option (1-4): ").strip()
+        
+        if choice == "1":
+            max_hosts = 100
+        elif choice == "2":
+            max_hosts = 500
+        elif choice == "3":
+            max_hosts = None
+        else:
+            print("Exiting...")
+            sys.exit(0)
+    else:
+        max_hosts = None
+    
+    active_hosts = scanner.ping_sweep(network, max_hosts=max_hosts)
+    
+    print(f"\nScan complete!")
     print(f"Active hosts found: {len(active_hosts)}")
-    print("Hosts:", active_hosts)
+    if active_hosts:
+        print("Active hosts:", sorted(active_hosts))
