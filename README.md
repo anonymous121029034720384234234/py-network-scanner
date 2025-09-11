@@ -12,7 +12,7 @@
 # 🛡️ Advanced Network Penetration Testing Toolkit
 
 [![Python](https://img.shields.io/badge/Python-3.6%2B-blue?logo=python&logoColor=white)](https://python.org)
-[![License](https://img.shields.io/badge/License-Educational%20Use-green)](LICENSE)
+[![License](https://img.shields.io/badge/License-EEUL%20v1.0-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/floriankostov/network_scanner)
 [![SSH](https://img.shields.io/badge/SSH-CVE--2018--15473-red)](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2018-15473)
 [![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen)](#)
