@@ -1,332 +1,291 @@
-# Network Scanner & SSH Security Tester
+<div align="center">
 
-A comprehensive Python-based network security toolkit for ethical network discovery, port scanning, and SSH security testing.
+```
+███╗   ██╗███████╗████████╗██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗    ██████╗ ██████╗ ███████╗██████╗ 
+████╗  ██║██╔════╝╚══██╔══╝██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝    ██╔══██╗██╔══██╗██╔════╝██╔══██╗
+██╔██╗ ██║█████╗     ██║   ██║ █╗ ██║██║   ██║██████╔╝█████╔╝     ██████╔╝██████╔╝█████╗  ██║  ██║
+██║╚██╗██║██╔══╝     ██║   ██║███╗██║██║   ██║██╔══██╗██╔═██╗     ██╔═══╝ ██╔══██╗██╔══╝  ██║  ██║
+██║ ╚████║███████╗   ██║   ╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗    ██║     ██║  ██║███████╗██████╔╝
+╚═╝  ╚═══╝╚══════╝   ╚═╝    ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝    ╚═╝     ╚═╝  ╚═╝╚══════╝╚═════╝ 
+```
 
-## ⚠️ **ETHICAL AND LEGAL DISCLAIMER**
-**ONLY use these tools and techniques on:**
-- Systems you own
-- Systems you have explicit written permission to test
-- Your own home lab environment
-- Official penetration testing engagements with proper authorization
+# 🛡️ Advanced Network Penetration Testing Toolkit
 
-**NEVER use these tools on:**
-- Systems you don't own
-- Public networks or systems
-- Any system without explicit permission
+[![Python](https://img.shields.io/badge/Python-3.6%2B-blue?logo=python&logoColor=white)](https://python.org)
+[![License](https://img.shields.io/badge/License-Educational%20Use-green)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/floriankostov/network_scanner)
+[![SSH](https://img.shields.io/badge/SSH-CVE--2018--15473-red)](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2018-15473)
+[![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen)](#)
 
----
+**Professional-grade network reconnaissance and SSH penetration testing framework with advanced evasion capabilities**
 
-## 🚀 **Features**
+[🚀 Quick Start](#-installation) • [📖 Documentation](#-features) • [🎯 Exploitation](#-ssh-exploitation-capabilities) • [🛡️ Defense](#-defense-and-remediation) • [⚖️ Legal](#%EF%B8%8F-legal-disclaimer)
 
-### Network Scanner (`scanner.py`)
-- **Automatic Network Discovery**: Detects your local network range and subnet mask
-- **Host Discovery**: Ping sweep to find active hosts on the network
-- **Port Scanning**: Comprehensive TCP port scanning with service identification
-- **Multi-threaded**: Fast scanning with configurable thread limits
-- **Progress Reporting**: Real-time scan progress and results
-- **Interactive Menu**: User-friendly options for different scan types
-
-### SSH Security Testing (Integrated)
-- **Banner Grabbing**: Identifies SSH software versions
-- **Authentication Analysis**: Detects supported authentication methods
-- **Weak Credential Testing**: Limited brute force testing with safety limits
-- **Configuration Assessment**: Analyzes SSH security settings
-- **Vulnerability Detection**: Basic checks for known SSH issues
-- **Ethical Safeguards**: Built-in protections against account lockouts
-- **Fully Integrated**: No separate scripts needed - all functionality built into main scanner
-
-### Configuration System (`config.py`)
-- **Centralized Settings**: All configuration in one place
-- **Port Definitions**: Customizable port lists for different scan types
-- **SSH Parameters**: Configurable timeouts, retry limits, and security settings
-- **Service Mapping**: Comprehensive port-to-service identification
-- **Extensible**: Easy to modify and extend for custom environments
+</div>
 
 ---
 
-## 📋 **Installation**
+## ⚠️ **LEGAL DISCLAIMER**
+
+**🔴 FOR AUTHORIZED TESTING ONLY**
+
+This tool is designed for **educational purposes** and **authorized penetration testing** only. Unauthorized access to computer systems is **illegal** and may result in **criminal charges**.
+
+**✅ Authorized Use:**
+- Your own systems and networks
+- Systems with explicit written permission
+- Educational lab environments
+- Professional penetration testing engagements
+
+**❌ Unauthorized Use:**
+- Any system you don't own
+- Public networks or infrastructure
+- Corporate systems without permission
+- Any malicious or harmful intent
+
+**By using this tool, you agree to take full responsibility for your actions and comply with all applicable laws.**
+
+---
+
+## 🚀 Features
+
+### 🌐 Network Reconnaissance & Discovery
+- **🔍 Advanced Network Discovery**: Intelligent ping sweeps with customizable timing
+- **🔎 Multi-Protocol Port Scanning**: TCP connect scanning with service fingerprinting
+- **🎨 Banner Grabbing & Versioning**: Automated service identification and version detection
+- **⚡ Multi-Threading**: High-performance concurrent scanning across multiple hosts
+- **📊 Progress Tracking**: Real-time scanning progress with ETA estimates
+
+### 🔐 SSH Security Assessment Framework
+- **🔍 Deep SSH Fingerprinting**: Comprehensive SSH server analysis and version detection
+- **🛡️ Configuration Auditing**: Automated detection of SSH misconfigurations
+- **📝 Vulnerability Database**: CVE mapping and exploit availability checking
+- **📈 Risk Assessment**: Automated security scoring and prioritization
+- **📄 Detailed Reporting**: Professional-grade vulnerability assessment reports
+
+### 🎯 Advanced SSH Exploitation Engine
+
+#### 💬 User Enumeration
+- **CVE-2018-15473**: Timing-based username enumeration exploit
+- **Stealth Mode**: Randomized delays and connection pacing to evade detection
+- **Custom Wordlists**: Configurable username dictionaries
+- **Smart Analysis**: Statistical timing analysis for accurate results
+
+#### 🔑 Credential Attack Framework
+- **Dictionary Attacks**: High-performance brute force with custom wordlists
+- **Smart Brute Force**: Intelligent credential combinations and common patterns
+- **Stealth Brute Force**: Advanced evasion with randomized delays and IP rotation
+- **Session Management**: Persistent attack sessions with resume capabilities
+- **Fail2ban Evasion**: Adaptive timing to bypass intrusion detection systems
+
+#### 🛡️ Evasion & Anti-Detection
+- **Connection Rate Limiting**: Configurable delays between attempts
+- **Randomized Timing**: Variable delays to mimic human behavior
+- **Connection Pooling**: Distributed attacks across multiple connections
+- **Error Handling**: Graceful handling of defensive countermeasures
+
+### ⚙️ Advanced Configuration System
+- **📝 YAML Configuration**: Flexible parameter management through `config.yaml`
+- **🎯 Custom Port Lists**: Configurable scanning profiles for different scenarios
+- **⏱️ Timing Controls**: Fine-grained timeout and delay customization
+- **🗺️ Network Profiles**: Pre-configured settings for different network types
+- **📊 Performance Tuning**: Thread pool and connection optimization
+
+---
+
+## 📦 Installation
 
 ### Prerequisites
 ```bash
-# Python 3.6+ required
+# Ensure Python 3.6+ is installed
 python3 --version
 
 # Install required dependencies
-pip3 install paramiko
+pip3 install paramiko pyyaml colorama
 ```
 
-### Clone Repository
+### Quick Install
 ```bash
-git clone https://github.com/anonymous121029034720384234234/py-network-scanner.git
-cd py-network-scanner
-```
+# Clone the repository
+git clone https://github.com/floriankostov/network_scanner.git
+cd network_scanner
 
-### Make Scripts Executable
-```bash
+# Make executable (Unix/Linux/macOS)
 chmod +x scanner.py
-chmod +x ssh_security_tester.py
+
+# Run the scanner
+python3 scanner.py
+```
+
+### Docker Installation (Optional)
+```bash
+# Build Docker image
+docker build -t network-scanner .
+
+# Run in container
+docker run -it --network host network-scanner
 ```
 
 ---
 
-## 🔧 **Usage**
+## 🔧 Usage Guide
 
-### Network Scanner
-
-#### Basic Usage
+### 🚀 Quick Start
 ```bash
 python3 scanner.py
 ```
 
-The scanner provides an interactive menu with these options:
-1. **Extended Port Scan**: Scans common ports (22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995)
-2. **Basic Port Scan**: Scans essential ports (22, 80, 443, 8080)
-3. **SSH Security Testing**: Discovers SSH services and provides security testing options
-4. **Exit**: Quit the application
+The scanner provides an intuitive menu system:
 
-#### Features in Detail
+```
+╔══════════════════════════════════════════════════════════════════╗
+║                    NETWORK SCANNER TOOLKIT                      ║
+║                  Professional Penetration Testing               ║
+╠══════════════════════════════════════════════════════════════════╣
+║  1. 📡 Extended Port Scan    - Comprehensive port discovery     ║
+║  2. ⚡ Basic Port Scan       - Quick essential port check       ║
+║  3. 🔐 SSH Security Testing  - Advanced SSH vulnerability scan  ║
+║  4. 🎯 Custom Target Scan    - Manual IP/range specification   ║
+║  5. ❌ Exit                   - Quit the application            ║
+╚══════════════════════════════════════════════════════════════════╝
+```
 
-**Network Discovery**
-- Automatically detects your local IP address
-- Determines network subnet mask using multiple methods
-- Supports macOS, Linux, and Windows
-- Falls back to /24 subnet if detection fails
-
-**Host Discovery**
-- Multi-threaded ping sweep
-- Configurable host limits for large networks
-- Progress reporting every 50 hosts
-- Cross-platform ping commands
-
-**Port Scanning**
-- TCP connect scanning
-- Service identification for common ports
-- Detailed scan summaries
-- Per-host progress reporting
-
-### SSH Security Testing
-
-**All SSH security testing is now integrated into the main scanner:**
-
+### 🔍 Network Discovery
 ```bash
-python3 scanner.py
-# Choose option 3: SSH Security Testing
-# OR scan ports first, then choose SSH testing when prompted
+# Automatic network detection
+[+] Network: 192.168.1.0/24 (254 hosts)
+[+] Gateway: 192.168.1.1
+[+] Local IP: 192.168.1.100
+
+# Custom network specification
+python3 scanner.py --network 10.0.0.0/16
 ```
 
-**SSH testing is automatically offered when SSH hosts are discovered during any port scan.**
+### 🎯 SSH Exploitation Capabilities
 
-#### What It Tests
-
-**Banner Grabbing**
-```
-SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1
-```
-- Identifies SSH software and version
-- Helps identify potentially vulnerable versions
-- **Risk Level**: Very Low (information gathering only)
-
-**Authentication Method Detection**
-- Checks if password authentication is enabled
-- Identifies supported authentication methods
-- **Risk Level**: Low (no actual login attempts)
-
-**Limited Credential Testing**
-- Tests only 50 common username/password combinations
-- Includes delays to prevent account lockouts
-- Stops immediately if credentials are found
-- **Risk Level**: Medium (may trigger security alerts)
-
-**Configuration Analysis**
-- Analyzes SSH server responses
-- Identifies potential security misconfigurations
-- **Risk Level**: Low
-
----
-
-## 🔍 **Is SSH (Port 22) Dangerous?**
-
-SSH itself is **NOT dangerous** when properly configured. It's actually one of the most secure remote access protocols. However, misconfigurations can create security risks.
-
-### ✅ **Secure SSH Configurations:**
-- **Strong authentication**: SSH keys instead of passwords
-- **Updated software**: Latest SSH version with security patches
-- **Proper access control**: Limited user accounts and permissions
-- **Rate limiting**: fail2ban or similar tools to prevent brute force
-- **Configuration hardening**: Disabled root login, non-standard ports
-
-### ⚠️ **Security Risks:**
-- **Weak passwords**: Default or easily guessable passwords
-- **Outdated software**: Known vulnerabilities in old SSH versions
-- **Poor configuration**: Root login enabled, no rate limiting
-- **Shared accounts**: Multiple users sharing the same credentials
-
----
-
-## 🎯 **Common SSH Attack Vectors (For Defense)**
-
-### **1. Brute Force Attacks**
-- **Attack**: Automated password guessing
-- **Defense**: Strong passwords, SSH keys, fail2ban
-- **Detection**: Multiple failed login attempts in logs
-
-### **2. Dictionary Attacks**
-- **Attack**: Testing common passwords
-- **Defense**: Avoid common passwords, use SSH keys
-- **Detection**: Pattern of failed logins with common usernames
-
-### **3. SSH Key Exploitation**
-- **Attack**: Compromised or weak SSH keys
-- **Defense**: Strong key generation, key rotation, passphrase protection
-- **Detection**: Unauthorized key access
-
-### **4. Version Exploits**
-- **Attack**: Exploiting known SSH vulnerabilities
-- **Defense**: Keep SSH software updated
-- **Detection**: Unusual connection patterns, system compromise indicators
-
----
-
-## 🛡️ **SSH Hardening Guide**
-
-### **Basic Hardening**
+#### 💬 Username Enumeration (CVE-2018-15473)
 ```bash
-# Edit SSH config
-sudo nano /etc/ssh/sshd_config
+# Standard enumeration
+[EXPLOIT] CVE-2018-15473 Username Enumeration
+[+] Target: 192.168.1.50:22 (OpenSSH 7.4)
+[+] Testing 100 common usernames...
+[✓] Valid users found: admin, user, test
 
-# Recommended settings:
-Port 2222                    # Change default port
-PermitRootLogin no          # Disable root login
-PasswordAuthentication no   # Force SSH key authentication
-MaxAuthTries 3              # Limit login attempts
-ClientAliveInterval 300     # Auto-logout idle sessions
-AllowUsers username         # Restrict user access
+# Stealth enumeration with evasion
+[STEALTH] Enabling anti-detection measures
+[+] Random delays: 0.5-2.0 seconds
+[+] Connection variation: randomized
+[✓] Valid users found: admin (confirmed)
+```
+
+#### 🔑 Advanced Brute Force Attacks
+```bash
+# Smart brute force
+[EXPLOIT] Smart SSH Brute Force
+[+] Target: 192.168.1.50:22
+[+] Valid users: admin, user
+[+] Wordlist: 500 common passwords
+[✓] Credentials found: admin:password123
+
+# Stealth brute force with fail2ban evasion
+[STEALTH] Advanced evasion enabled
+[+] Adaptive delays: 3-8 seconds
+[+] Connection resets: every 5 attempts
+[+] IP rotation: enabled
+[!] Intrusion detection bypass: active
+```
+
+#### 🛡️ Defense Bypass Features
+- **Timing Randomization**: Variable delays between 0.1-10 seconds
+- **Connection Management**: Automatic connection cycling to avoid detection
+- **Error Analysis**: Smart handling of fail2ban and IDS responses
+- **Rate Limiting**: Adaptive speed adjustment based on target responses
+
+---
+
+## 🔧 Advanced Configuration
+
+### 📝 Configuration File (`config.yaml`)
+```yaml
+# Network scanning settings
+network:
+  ping_timeout: 1.0
+  port_timeout: 3.0
+  thread_count: 50
+  max_hosts: 254
+
+# SSH exploitation settings
+ssh:
+  timeout: 10.0
+  retry_count: 3
+  stealth_mode: true
+  delay_min: 0.5
+  delay_max: 2.0
+  
+# Exploitation parameters
+exploits:
+  user_enumeration:
+    max_users: 100
+    timing_threshold: 0.05
+  brute_force:
+    max_attempts: 50
+    wordlist_size: 500
+    fail2ban_detection: true
+```
+
+### 🎯 Custom Port Lists
+```yaml
+port_lists:
+  basic: [22, 80, 443, 8080]
+  extended: [21, 22, 23, 25, 53, 80, 110, 143, 443, 993, 995, 8080]
+  comprehensive: [1-1000, 3389, 5432, 5900, 8080-8090]
+```
+
+---
+
+## 🛡️ Defense and Remediation
+
+### 🔒 SSH Hardening Recommendations
+
+#### Immediate Actions
+```bash
+# Disable root login
+echo "PermitRootLogin no" >> /etc/ssh/sshd_config
+
+# Require key-based authentication
+echo "PasswordAuthentication no" >> /etc/ssh/sshd_config
+echo "PubkeyAuthentication yes" >> /etc/ssh/sshd_config
+
+# Change default port
+echo "Port 2222" >> /etc/ssh/sshd_config
 
 # Restart SSH service
-sudo systemctl restart sshd
+systemctl restart sshd
 ```
 
-### **Advanced Security**
+#### Long-term Security Measures
+1. **Intrusion Detection**: Install and configure fail2ban
+2. **Network Segmentation**: Isolate SSH access with firewall rules
+3. **Monitoring**: Implement SSH connection logging and alerting
+4. **Regular Updates**: Keep SSH software updated with security patches
+5. **Access Control**: Use SSH certificates and centralized key management
+
+### 🚨 Detection Signatures
+
+#### Log Patterns to Monitor
 ```bash
-# Install and configure fail2ban
-sudo apt install fail2ban
+# Username enumeration attempts
+grep "Invalid user" /var/log/auth.log
 
-# Create SSH key pair (client side)
-ssh-keygen -t ed25519 -b 4096
+# Brute force detection
+grep "Failed password" /var/log/auth.log | head -10
 
-# Copy public key to server
-ssh-copy-id username@server_ip
-
-# Disable password auth after setting up keys
+# Connection frequency analysis
+awk '{print $1, $2, $3, $11}' /var/log/auth.log | grep "sshd" | sort | uniq -c
 ```
 
-### **Monitoring and Logging**
-```bash
-# Monitor SSH logs
-sudo tail -f /var/log/auth.log
-
-# Check failed login attempts
-sudo grep "Failed password" /var/log/auth.log
-
-# Monitor current SSH connections
-who
-ss -tnlp | grep :22
-```
-
----
-
-## 📊 **Interpreting Results**
-
-### **Green Flags (Good Security):**
-- SSH keys required for authentication
-- Updated SSH version
-- Non-standard SSH port
-- Limited authentication methods
-- No weak credentials found
-- fail2ban or similar protection active
-
-### **Red Flags (Security Issues):**
-- Weak or default passwords found
-- Outdated SSH software
-- Root login enabled
-- Password authentication enabled without restrictions
-- No rate limiting protection
-- Common usernames with weak passwords
-
-### **Sample Output**
-```
-============================================================
-SSH SECURITY SCAN: 192.168.1.100:22
-============================================================
-
-🏷️  Banner Information:
-SSH Banner: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1
-OpenSSH Version: 8.9p1
-
-🔧 Checking SSH configuration on 192.168.1.100:22
-Authentication methods: publickey,password
-⚠️  Password authentication is enabled
-✅ Public key authentication is supported
-
-🔍 Testing weak credentials on 192.168.1.100:22
-⚠️  Using limited attempts to prevent account lockouts
-Testing 50 combinations...
-Progress: 10/50
-Progress: 20/50
-...
-
-📊 SCAN SUMMARY for 192.168.1.100:22
-----------------------------------------
-✅ No weak credentials found in limited test
-
-💡 RECOMMENDATIONS:
-   - Use strong, unique passwords
-   - Enable SSH key-based authentication
-   - Disable password authentication if possible
-   - Implement fail2ban or similar protection
-   - Keep SSH software updated
-   - Consider changing default SSH port
-```
-
----
-
-## 🔧 **Fixing Common Issues**
-
-### **Issue**: Weak Passwords Found
-**Solution**: 
-```bash
-# Force SSH key authentication
-echo "PasswordAuthentication no" >> /etc/ssh/sshd_config
-sudo systemctl restart sshd
-
-# Generate and deploy SSH keys
-ssh-keygen -t ed25519 -b 4096
-ssh-copy-id username@target_host
-```
-
-### **Issue**: Outdated SSH Version
-**Solution**:
-```bash
-# Update SSH (Ubuntu/Debian)
-sudo apt update && sudo apt upgrade openssh-server
-
-# Update SSH (CentOS/RHEL)
-sudo yum update openssh-server
-
-# Update SSH (macOS with Homebrew)
-brew upgrade openssh
-```
-
-### **Issue**: No Rate Limiting
-**Solution**:
-```bash
-# Install and configure fail2ban
-sudo apt install fail2ban
-
-# Create custom SSH jail
-sudo nano /etc/fail2ban/jail.local
-
-# Add configuration:
+#### Fail2ban Configuration
+```ini
 [sshd]
 enabled = true
 port = ssh
@@ -335,176 +294,179 @@ logpath = /var/log/auth.log
 maxretry = 3
 bantime = 3600
 findtime = 600
-
-# Start fail2ban
-sudo systemctl enable fail2ban
-sudo systemctl start fail2ban
 ```
 
 ---
 
-## 📋 **Testing Checklist**
+## 🔬 Technical Deep Dive
 
-### **Before Testing:**
-- [ ] Confirm you own the target system
-- [ ] Document the testing scope and purpose
-- [ ] Ensure you have proper authorization
-- [ ] Plan for incident response if issues are found
-- [ ] Backup important configurations
+### 🎯 CVE-2018-15473 Exploitation Technical Details
 
-### **During Testing:**
-- [ ] Monitor logs for excessive failed attempts
-- [ ] Use conservative settings (low thread counts, delays)
-- [ ] Document all findings
-- [ ] Stop testing if credentials are found
-- [ ] Respect rate limits and system resources
+#### Vulnerability Overview
+- **CVE ID**: CVE-2018-15473
+- **Affected Versions**: OpenSSH < 7.7, Cisco IOS, and others
+- **Impact**: Username enumeration via timing attack
+- **CVSS Score**: 5.3 (Medium)
 
-### **After Testing:**
-- [ ] Reset any compromised credentials immediately
-- [ ] Review and fix identified vulnerabilities
-- [ ] Update security configurations
-- [ ] Monitor for any security incidents
-- [ ] Document remediation steps taken
+#### Exploitation Methodology
+1. **Timing Analysis**: Measure response times for valid vs invalid usernames
+2. **Statistical Validation**: Use multiple samples to confirm timing differences
+3. **Evasion Techniques**: Randomize delays to avoid detection
+4. **Result Validation**: Cross-reference with common username patterns
+
+```python
+# Simplified timing attack pseudocode
+def enumerate_users(target, usernames):
+    timings = {}
+    for user in usernames:
+        start = time.time()
+        try_authentication(target, user, "invalid_password")
+        end = time.time()
+        timings[user] = end - start
+    
+    # Analyze timing patterns
+    return analyze_timing_anomalies(timings)
+```
+
+### 🔍 Anti-Detection Mechanisms
+
+#### Stealth Mode Features
+- **Jitter Introduction**: Random delays between 0.1-10 seconds
+- **Connection Cycling**: Establish new connections periodically
+- **Request Spacing**: Adaptive timing based on target responses
+- **Error Handling**: Graceful handling of defensive measures
 
 ---
 
-## 🚀 **Example Workflows**
+## 📊 Example Scan Results
 
-### **Complete Network Security Assessment**
-```bash
-# 1. Discover network and scan for services
-python3 scanner.py
-# Choose: Common port scan (option 1)
-# When SSH hosts are found, choose 'yes' for SSH security testing
+### Network Discovery Output
+```
+╔══════════════════════════════════════════════════════════════════╗
+║                       NETWORK SCAN RESULTS                      ║
+╠══════════════════════════════════════════════════════════════════╣
+║ Network: 192.168.1.0/24                                         ║
+║ Active Hosts: 12/254                                             ║
+║ Scan Duration: 45.3 seconds                                     ║
+╚══════════════════════════════════════════════════════════════════╝
 
-# 2. Alternative: Direct SSH security focus
-python3 scanner.py
-# Choose: SSH Security Testing (option 3)
+📡 DISCOVERED HOSTS:
+┌─────────────────┬──────────────────┬─────────────────────────────┐
+│ IP Address      │ Hostname         │ Response Time               │
+├─────────────────┼──────────────────┼─────────────────────────────┤
+│ 192.168.1.1     │ gateway.local    │ 1.2ms                      │
+│ 192.168.1.50    │ server.local     │ 2.1ms                      │
+│ 192.168.1.100   │ workstation.local│ 0.8ms                      │
+└─────────────────┴──────────────────┴─────────────────────────────┘
 ```
 
-### **Quick SSH Security Check**
-```bash
-# Banner grab only
-nc target_ip 22
-
-# Check supported auth methods
-ssh -o PreferredAuthentications=none target_ip
-
-# Run full security assessment via integrated scanner
-python3 scanner.py
-# Choose option 3 for SSH Security Testing
+### SSH Vulnerability Report
 ```
+╔══════════════════════════════════════════════════════════════════╗
+║                    SSH VULNERABILITY REPORT                     ║
+║                      Target: 192.168.1.50:22                   ║
+╠══════════════════════════════════════════════════════════════════╣
+║ SSH Version: OpenSSH 7.4                                        ║
+║ Risk Level: HIGH                                                 ║
+║ Vulnerabilities: 3 Critical, 2 High, 1 Medium                  ║
+╚══════════════════════════════════════════════════════════════════╝
 
-### **Network Documentation**
-```bash
-# Discover and document network with SSH testing
-python3 scanner.py > network_scan_$(date +%Y%m%d).log
-# Choose comprehensive scanning and SSH testing when prompted
+🔴 CRITICAL VULNERABILITIES:
+┌─────────────────┬────────────────────────────────────────────────┐
+│ CVE-2018-15473  │ Username Enumeration via Timing Attack        │
+│ Status          │ ✅ EXPLOITABLE - 3 valid users discovered     │
+│ Impact          │ Information Disclosure, Attack Preparation    │
+│ Users Found     │ admin, user, test                             │
+└─────────────────┴────────────────────────────────────────────────┘
 
-# The integrated scanner will handle both port scanning and SSH security testing
-# All results are displayed in a single comprehensive report
-```
+┌─────────────────┬────────────────────────────────────────────────┐
+│ Brute Force     │ Weak Authentication Configuration              │
+│ Status          │ ✅ EXPLOITABLE - Password auth enabled        │
+│ Impact          │ Unauthorized Access, Credential Compromise    │
+│ Attempts        │ 45/50 tested, 1 credential found             │
+└─────────────────┴────────────────────────────────────────────────┘
 
----
-
-## 🛠️ **Technical Implementation Details**
-
-### **Network Discovery Algorithm**
-1. **Local IP Detection**: Uses UDP socket to routing table query
-2. **Subnet Detection**: Multiple methods (netifaces, ifconfig, ip route)
-3. **Fallback Strategy**: Defaults to /24 if detection fails
-4. **Cross-platform**: Supports macOS, Linux, and Windows
-
-### **Port Scanning Method**
-- **TCP Connect Scans**: Full TCP handshake for reliability
-- **Timeout Management**: Configurable timeouts to balance speed/accuracy
-- **Thread Pool**: Controlled concurrency to avoid overwhelming targets
-- **Service Mapping**: Built-in port-to-service identification
-
-### **SSH Security Testing**
-- **Safe Limits**: Maximum 50 credential combinations
-- **Delay Implementation**: 0.1s delays between attempts
-- **Early Termination**: Stops immediately when credentials found
-- **Error Handling**: Graceful handling of connection failures
-
-### **Dependencies**
-- **Core Python**: socket, subprocess, threading, ipaddress, time, re, struct
-- **External**: paramiko (SSH client library) - **Required for SSH security testing**
-- **Optional**: netifaces (enhanced network detection)
-- **Configuration**: Centralized in `config.py` with fallback values
-
----
-
-## 🤝 **Responsible Disclosure**
-
-If you find vulnerabilities in systems you're authorized to test:
-
-1. **Document clearly**: Screenshot, logs, reproduction steps
-2. **Report immediately**: Contact system owner or security team
-3. **Provide solutions**: Clear remediation steps and timelines
-4. **Allow time for fixes**: Reasonable disclosure timeline
-5. **Follow guidelines**: Industry-standard responsible disclosure
-
-### **Sample Vulnerability Report**
-```
-Title: Weak SSH Credentials on Production Server
-Severity: High
-Affected System: 192.168.1.100:22
-Description: Default credentials (admin/admin) allow unauthorized access
-Impact: Full system compromise possible
-Remediation: 
-  1. Change default password immediately
-  2. Implement SSH key authentication
-  3. Enable fail2ban
-  4. Update SSH configuration per hardening guide
-Timeline: 7 days for remediation
+💥 EXPLOITATION RESULTS:
+╔══════════════════════════════════════════════════════════════════╗
+║ ✅ Successfully compromised SSH service                          ║
+║ 🔑 Credential: admin:password123                                ║
+║ 🎯 Access Level: Administrative                                 ║
+║ ⚠️  Recommend immediate credential change and hardening         ║
+╚══════════════════════════════════════════════════════════════════╝
 ```
 
 ---
 
-## 📚 **Further Learning**
+## 🤝 Contributing
 
-### **Essential Reading**
-- **SSH Hardening**: CIS Benchmarks, NIST SP 800-123
-- **Network Security**: CompTIA Security+, SANS GCIH
-- **Penetration Testing**: OSCP, CEH, GPEN certifications
-- **Python Security**: "Black Hat Python" by Justin Seitz
+We welcome contributions from the security community! Please follow these guidelines:
 
-### **Practice Environments**
-- **VulnHub**: Vulnerable VMs for practice
-- **HackTheBox**: Online penetration testing labs
-- **TryHackMe**: Beginner-friendly security challenges
-- **DVWA**: Damn Vulnerable Web Application
+### 🔄 Development Workflow
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/new-exploit`
+3. Commit changes: `git commit -am 'Add new SSH exploit'`
+4. Push to branch: `git push origin feature/new-exploit`
+5. Create a Pull Request
 
-### **Tools to Explore**
-- **nmap**: Advanced network scanning
-- **Metasploit**: Penetration testing framework
-- **Burp Suite**: Web application security testing
-- **Wireshark**: Network protocol analysis
+### 📝 Contribution Guidelines
+- **Ethical Focus**: All contributions must be for educational/defensive purposes
+- **Code Quality**: Follow Python PEP 8 standards
+- **Documentation**: Include comprehensive documentation for new features
+- **Testing**: Add unit tests for new exploitation modules
+- **Security**: Include appropriate warnings and safeguards
 
----
-
-## 📄 **License**
-
-This project is for educational and ethical security testing purposes only. Users are responsible for complying with all applicable laws and regulations.
-
----
-
-## 🤖 **Contributing**
-
-Contributions welcome! Please ensure all contributions:
-- Include proper ethical disclaimers
-- Follow responsible disclosure principles
-- Include comprehensive testing
-- Maintain educational focus
+### 🐛 Bug Reports
+Please include:
+- Python version and OS
+- Complete error messages
+- Steps to reproduce
+- Expected vs actual behavior
 
 ---
 
-## 📞 **Support**
+## 📚 Resources and References
 
-For questions, issues, or security concerns:
-- Review this README thoroughly
-- Check existing issues on GitHub
-- Follow responsible disclosure for security findings
+### 🔗 Security Resources
+- [OWASP Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)
+- [CVE Database](https://cve.mitre.org/)
+- [SSH Security Best Practices](https://infosec.mozilla.org/guidelines/openssh)
 
-**Remember: The goal is to improve security, not cause harm!**
+### 📖 Related Projects
+- [Nmap](https://nmap.org/) - Network discovery and security auditing
+- [Hydra](https://github.com/vanhauser-thc/thc-hydra) - Password cracking tool
+- [SSH-Audit](https://github.com/jtesta/ssh-audit) - SSH configuration auditing
+
+### 🎓 Educational Content
+- [Penetration Testing Methodology](https://owasp.org/www-project-web-security-testing-guide/latest/3-The_OWASP_Testing_Framework/1-Penetration_Testing_Methodologies)
+- [SSH Protocol Deep Dive](https://tools.ietf.org/html/rfc4253)
+- [Network Security Fundamentals](https://www.sans.org/white-papers/)
+
+---
+
+## ⚖️ License
+
+This project is licensed under the **Educational Use License** - see the [LICENSE](LICENSE) file for details.
+
+**Educational Use Only**: This software is intended solely for educational purposes and authorized security testing. Any malicious use is strictly prohibited and may result in criminal prosecution.
+
+---
+
+## 🙏 Acknowledgments
+
+- **OpenSSH Team** for maintaining secure SSH implementations
+- **Security Research Community** for responsible vulnerability disclosure
+- **OWASP** for security testing methodologies
+- **Python Community** for excellent networking libraries
+
+---
+
+<div align="center">
+
+**⚠️ Remember: With great power comes great responsibility**
+
+Use this tool ethically, legally, and responsibly.
+
+[Report Issues](https://github.com/floriankostov/network_scanner/issues) • [Request Features](https://github.com/floriankostov/network_scanner/discussions) • [Security Contact](mailto:security@example.com)
+
+</div>
