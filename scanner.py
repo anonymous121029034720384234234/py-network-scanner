@@ -174,6 +174,137 @@ class NetworkScanner:
 
         self.active_hosts.extend(found)
         return found
+    
+    def scan_ports(self, host, ports=[22, 80, 443, 8080], timeout=1):
+        """
+        Scan specified ports on a host to check if they are open.
+        
+        Args:
+            host (str): IP address to scan
+            ports (list): List of ports to scan (default: common ports)
+            timeout (int): Connection timeout in seconds
+            
+        Returns:
+            dict: Dictionary with host as key and list of open ports as value
+        """
+        open_ports = []
+        
+        for port in ports:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(timeout)
+            
+            try:
+                # Attempt to connect to the port
+                result = sock.connect_ex((host, port))
+                if result == 0:
+                    open_ports.append(port)
+                    print(f"[+] {host}:{port} - OPEN")
+                sock.close()
+            except socket.gaierror:
+                # Could not resolve hostname
+                print(f"[-] Could not resolve {host}")
+                sock.close()
+                break
+            except Exception as e:
+                # Other connection errors
+                sock.close()
+                continue
+        
+        return {host: open_ports}
+    
+    def scan_all_hosts_ports(self, hosts=None, ports=[22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995]):
+        """
+        Scan ports on all active hosts or a specified list of hosts.
+        
+        Args:
+            hosts (list): List of hosts to scan (if None, uses self.active_hosts)
+            ports (list): List of ports to scan
+            
+        Returns:
+            dict: Dictionary with results for each host
+        """
+        if hosts is None:
+            hosts = self.active_hosts
+        
+        if not hosts:
+            print("No hosts to scan. Run ping_sweep first.")
+            return {}
+        
+        print(f"\nScanning ports on {len(hosts)} hosts...")
+        print(f"Ports to scan: {ports}")
+        
+        all_results = {}
+        
+        for i, host in enumerate(hosts, 1):
+            print(f"\n[{i}/{len(hosts)}] Scanning {host}...")
+            result = self.scan_ports(host, ports)
+            all_results.update(result)
+            
+            # Show summary for this host
+            open_ports = result[host]
+            if open_ports:
+                print(f"    -> {len(open_ports)} open ports found: {open_ports}")
+            else:
+                print(f"    -> No open ports found")
+        
+        return all_results
+    
+    def get_service_info(self, port):
+        """
+        Get common service information for a given port.
+        
+        Args:
+            port (int): Port number
+            
+        Returns:
+            str: Common service name for the port
+        """
+        common_ports = {
+            21: "FTP",
+            22: "SSH",
+            23: "Telnet",
+            25: "SMTP",
+            53: "DNS",
+            80: "HTTP",
+            110: "POP3",
+            143: "IMAP",
+            443: "HTTPS",
+            993: "IMAPS",
+            995: "POP3S",
+            8080: "HTTP-Alt",
+            3389: "RDP",
+            5432: "PostgreSQL",
+            3306: "MySQL"
+        }
+        return common_ports.get(port, "Unknown")
+    
+    def print_scan_summary(self, results):
+        """
+        Print a formatted summary of the port scan results.
+        
+        Args:
+            results (dict): Results from scan_all_hosts_ports
+        """
+        print("\n" + "="*60)
+        print("PORT SCAN SUMMARY")
+        print("="*60)
+        
+        hosts_with_open_ports = {host: ports for host, ports in results.items() if ports}
+        
+        if not hosts_with_open_ports:
+            print("No open ports found on any host.")
+            return
+        
+        for host, ports in hosts_with_open_ports.items():
+            print(f"\nHost: {host}")
+            print("-" * 30)
+            for port in sorted(ports):
+                service = self.get_service_info(port)
+                print(f"  Port {port:>5} - {service}")
+        
+        print(f"\nTotal hosts with open ports: {len(hosts_with_open_ports)}")
+        total_open_ports = sum(len(ports) for ports in hosts_with_open_ports.values())
+        print(f"Total open ports found: {total_open_ports}")
 
 if __name__ == "__main__":
     scanner = NetworkScanner()
@@ -211,7 +342,71 @@ if __name__ == "__main__":
     
     active_hosts = scanner.ping_sweep(network, max_hosts=max_hosts)
     
-    print(f"\nScan complete!")
+    print(f"\nHost discovery complete!")
     print(f"Active hosts found: {len(active_hosts)}")
     if active_hosts:
         print("Active hosts:", sorted(active_hosts))
+        
+        # Ask user if they want to perform port scanning
+        print("\nWould you like to perform port scanning on the active hosts?")
+        print("1. Yes - Scan common ports (22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995)")
+        print("2. Yes - Scan basic ports only (22, 80, 443, 8080)")
+        print("3. SSH Security Testing (scan port 22 and test SSH security)")
+        print("4. No - Exit")
+        
+        port_choice = input("\nChoose an option (1-4): ").strip()
+        
+        if port_choice == "1":
+            # Extended port list
+            port_results = scanner.scan_all_hosts_ports()
+            scanner.print_scan_summary(port_results)
+        elif port_choice == "2":
+            # Basic port list
+            basic_ports = [22, 80, 443, 8080]
+            port_results = scanner.scan_all_hosts_ports(ports=basic_ports)
+            scanner.print_scan_summary(port_results)
+        elif port_choice == "3":
+            # SSH Security Testing
+            print("\n🔒 SSH Security Testing Mode")
+            print("First scanning for SSH services (port 22)...")
+            ssh_results = scanner.scan_all_hosts_ports(ports=[22])
+            
+            # Find hosts with SSH open
+            ssh_hosts = [host for host, ports in ssh_results.items() if 22 in ports]
+            
+            if ssh_hosts:
+                print(f"\nFound {len(ssh_hosts)} hosts with SSH open: {ssh_hosts}")
+                print("\n⚠️  WARNING: SSH security testing should only be performed on:")
+                print("   - Systems you own")
+                print("   - Systems you have explicit permission to test")
+                print("   - This may trigger security alerts and account lockouts")
+                
+                proceed = input("\nDo you want to proceed with SSH security testing? (yes/no): ").lower()
+                
+                if proceed == 'yes':
+                    print("\n💡 To perform SSH security testing, run:")
+                    print("   python3 ssh_security_tester.py")
+                    print("\n   Or install paramiko and run the SSH tester on specific hosts.")
+                    
+                    # Check if paramiko is available
+                    try:
+                        import paramiko
+                        print("\n✅ Paramiko is available - you can run SSH security tests")
+                        
+                        test_host = input(f"\nEnter a host to test (from {ssh_hosts}): ").strip()
+                        if test_host in ssh_hosts:
+                            print(f"\n🎯 You can now test {test_host} with the SSH security tester")
+                            print("   This includes banner grabbing, weak password testing, etc.")
+                        else:
+                            print("Invalid host selection")
+                            
+                    except ImportError:
+                        print("\n⚠️  Paramiko not installed. Install with: pip install paramiko")
+                else:
+                    print("SSH security testing cancelled.")
+            else:
+                print("\nNo hosts found with SSH (port 22) open.")
+        else:
+            print("Exiting without port scan...")
+    else:
+        print("No active hosts found to scan ports on.")
