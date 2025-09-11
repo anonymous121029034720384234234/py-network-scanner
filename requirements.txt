@@ -1,0 +1,3 @@
+paramiko>=2.7.0
+# Optional: enhanced network detection
+# netifaces>=0.10.0
