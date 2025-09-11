@@ -26,13 +26,21 @@ A comprehensive Python-based network security toolkit for ethical network discov
 - **Progress Reporting**: Real-time scan progress and results
 - **Interactive Menu**: User-friendly options for different scan types
 
-### SSH Security Tester (`ssh_security_tester.py`)
+### SSH Security Testing (Integrated)
 - **Banner Grabbing**: Identifies SSH software versions
 - **Authentication Analysis**: Detects supported authentication methods
 - **Weak Credential Testing**: Limited brute force testing with safety limits
 - **Configuration Assessment**: Analyzes SSH security settings
 - **Vulnerability Detection**: Basic checks for known SSH issues
 - **Ethical Safeguards**: Built-in protections against account lockouts
+- **Fully Integrated**: No separate scripts needed - all functionality built into main scanner
+
+### Configuration System (`config.py`)
+- **Centralized Settings**: All configuration in one place
+- **Port Definitions**: Customizable port lists for different scan types
+- **SSH Parameters**: Configurable timeouts, retry limits, and security settings
+- **Service Mapping**: Comprehensive port-to-service identification
+- **Extensible**: Easy to modify and extend for custom environments
 
 ---
 
@@ -96,18 +104,17 @@ The scanner provides an interactive menu with these options:
 - Detailed scan summaries
 - Per-host progress reporting
 
-### SSH Security Tester
+### SSH Security Testing
 
-#### Direct Usage
-```bash
-python3 ssh_security_tester.py
-```
+**All SSH security testing is now integrated into the main scanner:**
 
-#### Integrated Usage
 ```bash
 python3 scanner.py
 # Choose option 3: SSH Security Testing
+# OR scan ports first, then choose SSH testing when prompted
 ```
+
+**SSH testing is automatically offered when SSH hosts are discovered during any port scan.**
 
 #### What It Tests
 
@@ -365,17 +372,14 @@ sudo systemctl start fail2ban
 
 ### **Complete Network Security Assessment**
 ```bash
-# 1. Discover network and active hosts
+# 1. Discover network and scan for services
 python3 scanner.py
-# Choose: Extended port scan (option 1)
+# Choose: Common port scan (option 1)
+# When SSH hosts are found, choose 'yes' for SSH security testing
 
-# 2. Focus on SSH security for discovered hosts
+# 2. Alternative: Direct SSH security focus
 python3 scanner.py
 # Choose: SSH Security Testing (option 3)
-
-# 3. Direct testing of specific SSH service
-python3 ssh_security_tester.py
-# Enter specific IP address
 ```
 
 ### **Quick SSH Security Check**
@@ -386,20 +390,19 @@ nc target_ip 22
 # Check supported auth methods
 ssh -o PreferredAuthentications=none target_ip
 
-# Run full security assessment
-python3 ssh_security_tester.py
+# Run full security assessment via integrated scanner
+python3 scanner.py
+# Choose option 3 for SSH Security Testing
 ```
 
 ### **Network Documentation**
 ```bash
-# Discover and document network
+# Discover and document network with SSH testing
 python3 scanner.py > network_scan_$(date +%Y%m%d).log
+# Choose comprehensive scanning and SSH testing when prompted
 
-# Test SSH security on critical hosts
-for ip in 192.168.1.{100,101,102}; do
-    echo "Testing $ip" >> ssh_security_$(date +%Y%m%d).log
-    python3 ssh_security_tester.py <<< "$ip\n22\nyes" >> ssh_security_$(date +%Y%m%d).log 2>&1
-done
+# The integrated scanner will handle both port scanning and SSH security testing
+# All results are displayed in a single comprehensive report
 ```
 
 ---
@@ -425,9 +428,10 @@ done
 - **Error Handling**: Graceful handling of connection failures
 
 ### **Dependencies**
-- **Core Python**: socket, subprocess, threading, ipaddress
-- **External**: paramiko (SSH client library)
+- **Core Python**: socket, subprocess, threading, ipaddress, time, re, struct
+- **External**: paramiko (SSH client library) - **Required for SSH security testing**
 - **Optional**: netifaces (enhanced network detection)
+- **Configuration**: Centralized in `config.py` with fallback values
 
 ---
 

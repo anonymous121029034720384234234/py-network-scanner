@@ -2,14 +2,46 @@ import socket
 import struct
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import ipaddress
 import subprocess
 import re
 
+# Try to import paramiko for SSH testing
+try:
+    import paramiko
+    SSH_AVAILABLE = True
+except ImportError:
+    SSH_AVAILABLE = False
+
+# Import configuration
+try:
+    from config import (
+        DEFAULT_PORTS, SSH_CONFIG, NETWORK_CONFIG, SERVICE_PORTS,
+        COMMON_PASSWORDS, COMMON_USERNAMES, VULNERABLE_SSH_VERSIONS
+    )
+except ImportError:
+    # Fallback configuration if config.py is not available
+    DEFAULT_PORTS = {
+        'basic': [22, 80, 443, 8080],
+        'common': [22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995]
+    }
+    SSH_CONFIG = {'max_credential_attempts': 50, 'connection_timeout': 3, 'max_workers': 5}
+    NETWORK_CONFIG = {'ping_timeout': 1, 'max_ping_workers': 100, 'progress_interval': 50}
+    SERVICE_PORTS = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
+                    110: "POP3", 143: "IMAP", 443: "HTTPS", 993: "IMAPS", 995: "POP3S",
+                    8080: "HTTP-Alt", 3389: "RDP", 5432: "PostgreSQL", 3306: "MySQL"}
+    COMMON_PASSWORDS = ['admin', 'password', '123456', 'root', 'pass', 'test']
+    COMMON_USERNAMES = ['root', 'admin', 'user', 'test', 'guest']
+    VULNERABLE_SSH_VERSIONS = ["7.4", "6.6", "5.3"]
+
 class NetworkScanner:
     def __init__(self):
         self.active_hosts = []
+        # Use configuration values
+        self.common_passwords = COMMON_PASSWORDS
+        self.common_usernames = COMMON_USERNAMES
 
     def get_local_ip(self):
         """
@@ -212,19 +244,22 @@ class NetworkScanner:
         
         return {host: open_ports}
     
-    def scan_all_hosts_ports(self, hosts=None, ports=[22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995]):
+    def scan_all_hosts_ports(self, hosts=None, ports=None):
         """
         Scan ports on all active hosts or a specified list of hosts.
         
         Args:
             hosts (list): List of hosts to scan (if None, uses self.active_hosts)
-            ports (list): List of ports to scan
+            ports (list): List of ports to scan (if None, uses common ports from config)
             
         Returns:
             dict: Dictionary with results for each host
         """
         if hosts is None:
             hosts = self.active_hosts
+            
+        if ports is None:
+            ports = DEFAULT_PORTS['common']
         
         if not hosts:
             print("No hosts to scan. Run ping_sweep first.")
@@ -259,24 +294,7 @@ class NetworkScanner:
         Returns:
             str: Common service name for the port
         """
-        common_ports = {
-            21: "FTP",
-            22: "SSH",
-            23: "Telnet",
-            25: "SMTP",
-            53: "DNS",
-            80: "HTTP",
-            110: "POP3",
-            143: "IMAP",
-            443: "HTTPS",
-            993: "IMAPS",
-            995: "POP3S",
-            8080: "HTTP-Alt",
-            3389: "RDP",
-            5432: "PostgreSQL",
-            3306: "MySQL"
-        }
-        return common_ports.get(port, "Unknown")
+        return SERVICE_PORTS.get(port, "Unknown")
     
     def print_scan_summary(self, results):
         """
@@ -306,6 +324,209 @@ class NetworkScanner:
         total_open_ports = sum(len(ports) for ports in hosts_with_open_ports.values())
         print(f"Total open ports found: {total_open_ports}")
     
+    def banner_grab(self, host, port=22, timeout=5):
+        """
+        Grab SSH banner to identify version and software.
+        """
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(timeout)
+            sock.connect((host, port))
+            
+            # SSH servers send banner immediately upon connection
+            banner = sock.recv(1024).decode('utf-8').strip()
+            sock.close()
+            
+            return banner
+        except Exception as e:
+            return f"Error: {str(e)}"
+
+    def test_ssh_connection(self, host, username, password, port=22, timeout=None):
+        """
+        Test a single SSH connection attempt.
+        """
+        if not SSH_AVAILABLE:
+            return False
+            
+        if timeout is None:
+            timeout = SSH_CONFIG.get('connection_timeout', 3)
+            
+        try:
+            client = paramiko.SSHClient()
+            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            
+            client.connect(
+                hostname=host,
+                port=port,
+                username=username,
+                password=password,
+                timeout=timeout,
+                allow_agent=False,
+                look_for_keys=False
+            )
+            
+            # If we get here, authentication succeeded
+            client.close()
+            return True
+            
+        except paramiko.AuthenticationException:
+            return False  # Authentication failed (expected)
+        except paramiko.SSHException as e:
+            if "Authentication failed" in str(e):
+                return False
+            else:
+                print(f"SSH Error for {host}: {e}")
+                return False
+        except Exception as e:
+            print(f"Connection error to {host}: {e}")
+            return False
+
+    def brute_force_test(self, host, port=22, max_workers=None):
+        """
+        Test common username/password combinations.
+        LIMITED TO PREVENT ACCOUNT LOCKOUTS!
+        """
+        print(f"\n🔍 Testing weak credentials on {host}:{port}")
+        print("⚠️  Using limited attempts to prevent account lockouts")
+        
+        if max_workers is None:
+            max_workers = SSH_CONFIG.get('max_workers', 5)
+            
+        found_credentials = []
+        max_attempts = SSH_CONFIG.get('max_credential_attempts', 50)
+        
+        # Create combinations (limit to prevent excessive attempts)
+        combinations = []
+        for username in self.common_usernames[:10]:  # Limit usernames
+            for password in self.common_passwords[:5]:  # Limit passwords per user
+                combinations.append((username, password))
+                if len(combinations) >= max_attempts:
+                    break
+            if len(combinations) >= max_attempts:
+                break
+        
+        def test_cred(combo):
+            username, password = combo
+            if self.test_ssh_connection(host, username, password, port):
+                found_credentials.append((username, password))
+                print(f"🚨 WEAK CREDENTIALS FOUND: {username}:{password}")
+                return True
+            return False
+        
+        print(f"Testing {len(combinations)} combinations...")
+        
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = [executor.submit(test_cred, combo) for combo in combinations]
+            
+            for i, future in enumerate(futures, 1):
+                future.result()
+                if i % 10 == 0:
+                    print(f"Progress: {i}/{len(combinations)}")
+                
+                # Small delay to be respectful to the target
+                time.sleep(SSH_CONFIG.get('delay_between_attempts', 0.1))
+        
+        return found_credentials
+
+    def check_ssh_config(self, host, port=22):
+        """
+        Check SSH configuration for security issues.
+        """
+        print(f"\n🔧 Checking SSH configuration on {host}:{port}")
+        
+        if not SSH_AVAILABLE:
+            print("Paramiko not available - skipping configuration check")
+            return
+            
+        try:
+            # Connect and check supported authentication methods
+            client = paramiko.SSHClient()
+            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            
+            # Try to connect with invalid credentials to see auth methods
+            try:
+                client.connect(
+                    hostname=host,
+                    port=port,
+                    username="nonexistent_user_12345",
+                    password="invalid_password_12345",
+                    timeout=5,
+                    allow_agent=False,
+                    look_for_keys=False
+                )
+            except paramiko.AuthenticationException as e:
+                # This is expected - we want to see the allowed auth methods
+                auth_methods = str(e)
+                print(f"Authentication methods: {auth_methods}")
+                
+                if "password" in auth_methods.lower():
+                    print("⚠️  Password authentication is enabled")
+                if "publickey" in auth_methods.lower():
+                    print("✅ Public key authentication is supported")
+                if "keyboard-interactive" in auth_methods.lower():
+                    print("ℹ️  Keyboard-interactive authentication is supported")
+                    
+            client.close()
+            
+        except Exception as e:
+            print(f"Error checking SSH config: {e}")
+
+    def ssh_security_scan(self, host, port=22):
+        """
+        Perform a comprehensive SSH security scan.
+        """
+        print(f"\n{'='*60}")
+        print(f"SSH SECURITY SCAN: {host}:{port}")
+        print(f"{'='*60}")
+        
+        # 1. Banner grabbing
+        print(f"\n🏷️  Banner Information:")
+        banner = self.banner_grab(host, port)
+        print(f"SSH Banner: {banner}")
+        
+        if "OpenSSH" in banner:
+            # Extract version if possible
+            try:
+                version_part = banner.split()[0].split("_")[1]
+                print(f"OpenSSH Version: {version_part}")
+                
+                # Check for known vulnerable versions
+                for vuln_ver in VULNERABLE_SSH_VERSIONS:
+                    if vuln_ver in version_part:
+                        print(f"⚠️  Potentially vulnerable version detected!")
+            except:
+                pass
+        
+        # 2. Configuration check
+        self.check_ssh_config(host, port)
+        
+        # 3. Weak credential testing
+        credentials_found = self.brute_force_test(host, port)
+        
+        # 4. Summary
+        print(f"\n📊 SCAN SUMMARY for {host}:{port}")
+        print("-" * 40)
+        if credentials_found:
+            print("🚨 SECURITY ISSUES FOUND:")
+            for username, password in credentials_found:
+                print(f"   - Weak credentials: {username}:{password}")
+        else:
+            print("✅ No weak credentials found in limited test")
+        
+        print(f"\n💡 RECOMMENDATIONS:")
+        print("   - Use strong, unique passwords")
+        print("   - Enable SSH key-based authentication")
+        print("   - Disable password authentication if possible")
+        print("   - Implement fail2ban or similar protection")
+        print("   - Keep SSH software updated")
+        print("   - Consider changing default SSH port")
+        
+        return {
+            'host': host,
+            'banner': banner,
+            'weak_credentials': credentials_found
+        }
+    
     def run_ssh_security_tests(self, ssh_hosts):
         """
         Run SSH security tests on a list of hosts.
@@ -321,48 +542,33 @@ class NetworkScanner:
         proceed = input("\nDo you want to proceed with SSH security testing? (yes/no): ").lower()
         
         if proceed == 'yes':
-            # Check if paramiko is available
-            try:
-                import paramiko
+            if SSH_AVAILABLE:
                 print("\n✅ Paramiko is available - running integrated SSH security tests")
                 
-                # Import SSH security tester functionality
-                try:
-                    from ssh_security_tester import SSHSecurityTester
-                    ssh_tester = SSHSecurityTester()
+                # Test each SSH host
+                for i, host in enumerate(ssh_hosts, 1):
+                    print(f"\n{'='*60}")
+                    print(f"Testing SSH host {i}/{len(ssh_hosts)}: {host}")
+                    print(f"{'='*60}")
                     
-                    # Test each SSH host
-                    for i, host in enumerate(ssh_hosts, 1):
-                        print(f"\n{'='*60}")
-                        print(f"Testing SSH host {i}/{len(ssh_hosts)}: {host}")
-                        print(f"{'='*60}")
+                    confirm = input(f"\nTest {host}? (yes/no/quit): ").lower()
+                    if confirm == 'quit':
+                        break
+                    elif confirm == 'yes':
+                        try:
+                            self.ssh_security_scan(host, 22)
+                        except Exception as e:
+                            print(f"Error testing {host}: {e}")
+                    else:
+                        print(f"Skipping {host}")
                         
-                        confirm = input(f"\nTest {host}? (yes/no/quit): ").lower()
-                        if confirm == 'quit':
-                            break
-                        elif confirm == 'yes':
-                            try:
-                                ssh_tester.security_scan(host, 22)
-                            except Exception as e:
-                                print(f"Error testing {host}: {e}")
-                        else:
-                            print(f"Skipping {host}")
-                    
-                except ImportError:
-                    print("\n💡 SSH security tester module not found. Running external command:")
-                    import subprocess
-                    for host in ssh_hosts:
-                        print(f"\nTo test {host}, run:")
-                        print(f"   python3 ssh_security_tester.py")
-                        print(f"   (Enter {host} when prompted)")
-                        break  # Just show instruction for first host
-                        
-            except ImportError:
+            else:
                 print("\n⚠️  Paramiko not installed. Install with: pip install paramiko")
-                print("\n💡 Alternative: Run the SSH tester manually:")
+                print("\n💡 You can still perform basic banner grabbing:")
                 for host in ssh_hosts:
-                    print(f"   python3 ssh_security_tester.py  # Test {host}")
-                    break  # Just show instruction for first host
+                    print(f"\nBanner for {host}:")
+                    banner = self.banner_grab(host, 22)
+                    print(f"  {banner}")
         else:
             print("SSH security testing cancelled.")
 
@@ -409,16 +615,18 @@ if __name__ == "__main__":
         
         # Ask user if they want to perform port scanning
         print("\nWould you like to perform port scanning on the active hosts?")
-        print("1. Yes - Scan common ports (22, 80, 443, 8080, 21, 23, 25, 53, 110, 143, 993, 995)")
-        print("2. Yes - Scan basic ports only (22, 80, 443, 8080)")
+        common_ports_str = ', '.join(map(str, DEFAULT_PORTS['common']))
+        basic_ports_str = ', '.join(map(str, DEFAULT_PORTS['basic']))
+        print(f"1. Yes - Scan common ports ({common_ports_str})")
+        print(f"2. Yes - Scan basic ports only ({basic_ports_str})")
         print("3. SSH Security Testing (scan port 22 and test SSH security)")
         print("4. No - Exit")
         
         port_choice = input("\nChoose an option (1-4): ").strip()
         
         if port_choice == "1":
-            # Extended port list
-            port_results = scanner.scan_all_hosts_ports()
+            # Common port list from configuration
+            port_results = scanner.scan_all_hosts_ports(ports=DEFAULT_PORTS['common'])
             scanner.print_scan_summary(port_results)
             
             # Check if SSH hosts were found and offer SSH security testing
@@ -430,9 +638,8 @@ if __name__ == "__main__":
                     scanner.run_ssh_security_tests(ssh_hosts)
                     
         elif port_choice == "2":
-            # Basic port list
-            basic_ports = [22, 80, 443, 8080]
-            port_results = scanner.scan_all_hosts_ports(ports=basic_ports)
+            # Basic port list from configuration
+            port_results = scanner.scan_all_hosts_ports(ports=DEFAULT_PORTS['basic'])
             scanner.print_scan_summary(port_results)
             
             # Check if SSH hosts were found and offer SSH security testing
