@@ -1,0 +1,61 @@
+Educational and Ethical Use License (EEUL)
+
+Copyright (c) 2024 Network Scanner Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software under the following terms and conditions:
+
+PERMITTED USES:
+1. Educational purposes and learning cybersecurity concepts
+2. Authorized penetration testing with explicit written permission
+3. Security research in controlled environments
+4. Personal use on systems you own or control
+5. Academic research and coursework
+6. Professional security assessments with proper authorization
+
+PROHIBITED USES:
+1. Unauthorized access to computer systems or networks
+2. Any illegal or malicious activities
+3. Testing systems without explicit permission
+4. Commercial exploitation without permission
+5. Distribution of modified versions for malicious purposes
+6. Use in violation of local, state, or federal laws
+
+CONDITIONS:
+- The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+- Users must comply with all applicable laws and regulations.
+- Users assume full responsibility for their actions and any consequences.
+- Any use of this software constitutes acceptance of these terms.
+
+DISCLAIMER:
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ETHICAL GUIDELINES:
+This software is intended to promote cybersecurity education and help
+security professionals identify vulnerabilities in authorized systems.
+Users are expected to:
+
+- Only test systems they own or have explicit permission to test
+- Follow responsible disclosure practices
+- Respect privacy and confidentiality
+- Use findings to improve security, not cause harm
+- Comply with all applicable laws and regulations
+
+By using this software, you agree to use it responsibly and ethically.
+
+LEGAL NOTICE:
+Unauthorized access to computer systems is illegal in most jurisdictions.
+Users are solely responsible for ensuring their use of this software
+complies with all applicable laws and regulations. The authors and
+contributors of this software disclaim any responsibility for misuse.
+
+For questions about licensing or appropriate use, please contact the
+project maintainers.
