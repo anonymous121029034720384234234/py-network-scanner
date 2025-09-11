@@ -305,6 +305,66 @@ class NetworkScanner:
         print(f"\nTotal hosts with open ports: {len(hosts_with_open_ports)}")
         total_open_ports = sum(len(ports) for ports in hosts_with_open_ports.values())
         print(f"Total open ports found: {total_open_ports}")
+    
+    def run_ssh_security_tests(self, ssh_hosts):
+        """
+        Run SSH security tests on a list of hosts.
+        
+        Args:
+            ssh_hosts (list): List of hosts with SSH open
+        """
+        print("\n⚠️  WARNING: SSH security testing should only be performed on:")
+        print("   - Systems you own")
+        print("   - Systems you have explicit permission to test")
+        print("   - This may trigger security alerts and account lockouts")
+        
+        proceed = input("\nDo you want to proceed with SSH security testing? (yes/no): ").lower()
+        
+        if proceed == 'yes':
+            # Check if paramiko is available
+            try:
+                import paramiko
+                print("\n✅ Paramiko is available - running integrated SSH security tests")
+                
+                # Import SSH security tester functionality
+                try:
+                    from ssh_security_tester import SSHSecurityTester
+                    ssh_tester = SSHSecurityTester()
+                    
+                    # Test each SSH host
+                    for i, host in enumerate(ssh_hosts, 1):
+                        print(f"\n{'='*60}")
+                        print(f"Testing SSH host {i}/{len(ssh_hosts)}: {host}")
+                        print(f"{'='*60}")
+                        
+                        confirm = input(f"\nTest {host}? (yes/no/quit): ").lower()
+                        if confirm == 'quit':
+                            break
+                        elif confirm == 'yes':
+                            try:
+                                ssh_tester.security_scan(host, 22)
+                            except Exception as e:
+                                print(f"Error testing {host}: {e}")
+                        else:
+                            print(f"Skipping {host}")
+                    
+                except ImportError:
+                    print("\n💡 SSH security tester module not found. Running external command:")
+                    import subprocess
+                    for host in ssh_hosts:
+                        print(f"\nTo test {host}, run:")
+                        print(f"   python3 ssh_security_tester.py")
+                        print(f"   (Enter {host} when prompted)")
+                        break  # Just show instruction for first host
+                        
+            except ImportError:
+                print("\n⚠️  Paramiko not installed. Install with: pip install paramiko")
+                print("\n💡 Alternative: Run the SSH tester manually:")
+                for host in ssh_hosts:
+                    print(f"   python3 ssh_security_tester.py  # Test {host}")
+                    break  # Just show instruction for first host
+        else:
+            print("SSH security testing cancelled.")
 
 if __name__ == "__main__":
     scanner = NetworkScanner()
@@ -360,11 +420,28 @@ if __name__ == "__main__":
             # Extended port list
             port_results = scanner.scan_all_hosts_ports()
             scanner.print_scan_summary(port_results)
+            
+            # Check if SSH hosts were found and offer SSH security testing
+            ssh_hosts = [host for host, ports in port_results.items() if 22 in ports]
+            if ssh_hosts:
+                print(f"\n🔍 Found {len(ssh_hosts)} hosts with SSH (port 22) open: {ssh_hosts}")
+                ssh_test = input("\nWould you like to perform SSH security testing on these hosts? (yes/no): ").lower()
+                if ssh_test == 'yes':
+                    scanner.run_ssh_security_tests(ssh_hosts)
+                    
         elif port_choice == "2":
             # Basic port list
             basic_ports = [22, 80, 443, 8080]
             port_results = scanner.scan_all_hosts_ports(ports=basic_ports)
             scanner.print_scan_summary(port_results)
+            
+            # Check if SSH hosts were found and offer SSH security testing
+            ssh_hosts = [host for host, ports in port_results.items() if 22 in ports]
+            if ssh_hosts:
+                print(f"\n🔍 Found {len(ssh_hosts)} hosts with SSH (port 22) open: {ssh_hosts}")
+                ssh_test = input("\nWould you like to perform SSH security testing on these hosts? (yes/no): ").lower()
+                if ssh_test == 'yes':
+                    scanner.run_ssh_security_tests(ssh_hosts)
         elif port_choice == "3":
             # SSH Security Testing
             print("\n🔒 SSH Security Testing Mode")
@@ -376,34 +453,7 @@ if __name__ == "__main__":
             
             if ssh_hosts:
                 print(f"\nFound {len(ssh_hosts)} hosts with SSH open: {ssh_hosts}")
-                print("\n⚠️  WARNING: SSH security testing should only be performed on:")
-                print("   - Systems you own")
-                print("   - Systems you have explicit permission to test")
-                print("   - This may trigger security alerts and account lockouts")
-                
-                proceed = input("\nDo you want to proceed with SSH security testing? (yes/no): ").lower()
-                
-                if proceed == 'yes':
-                    print("\n💡 To perform SSH security testing, run:")
-                    print("   python3 ssh_security_tester.py")
-                    print("\n   Or install paramiko and run the SSH tester on specific hosts.")
-                    
-                    # Check if paramiko is available
-                    try:
-                        import paramiko
-                        print("\n✅ Paramiko is available - you can run SSH security tests")
-                        
-                        test_host = input(f"\nEnter a host to test (from {ssh_hosts}): ").strip()
-                        if test_host in ssh_hosts:
-                            print(f"\n🎯 You can now test {test_host} with the SSH security tester")
-                            print("   This includes banner grabbing, weak password testing, etc.")
-                        else:
-                            print("Invalid host selection")
-                            
-                    except ImportError:
-                        print("\n⚠️  Paramiko not installed. Install with: pip install paramiko")
-                else:
-                    print("SSH security testing cancelled.")
+                scanner.run_ssh_security_tests(ssh_hosts)
             else:
                 print("\nNo hosts found with SSH (port 22) open.")
         else:
