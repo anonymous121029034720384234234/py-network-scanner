@@ -79,6 +79,22 @@ VULNERABLE_SSH_VERSIONS = [
     "4.3",  # Legacy version
 ]
 
+# Advanced Evasion Configuration
+EVASION_CONFIG = {
+    'enable_adaptive_delays': True,
+    'max_delay_seconds': 30,
+    'min_delay_seconds': 0.5,
+    'connection_timeout': 10,
+    'banner_timeout': 15,
+    'auth_timeout': 15,
+    'max_consecutive_failures': 15,
+    'skip_threshold': 5,
+    'stealth_mode_default': True,
+    'randomize_connection_order': True,
+    'business_hours_multiplier': 1.5,
+    'off_hours_multiplier': 0.8
+}
+
 # Output formatting
 OUTPUT_CONFIG = {
     'use_colors': True,
