@@ -521,11 +521,310 @@ class NetworkScanner:
         print("   - Keep SSH software updated")
         print("   - Consider changing default SSH port")
         
+        # Add vulnerability analysis
+        vuln_analysis = self.analyze_ssh_vulnerabilities(banner)
+        
         return {
             'host': host,
             'banner': banner,
-            'weak_credentials': credentials_found
+            'weak_credentials': credentials_found,
+            'vulnerability_analysis': vuln_analysis
         }
+    
+    def analyze_ssh_vulnerabilities(self, banner):
+        """
+        Analyze SSH banner for known vulnerabilities.
+        
+        Args:
+            banner (str): SSH banner string
+            
+        Returns:
+            dict: Vulnerability analysis results
+        """
+        if "Error:" in banner:
+            return {'error': 'Could not retrieve banner'}
+            
+        # Parse SSH version from banner
+        ssh_info = self.parse_ssh_banner(banner)
+        if not ssh_info:
+            return {'error': 'Could not parse SSH version'}
+            
+        # Check for vulnerabilities
+        vuln_info = self.check_ssh_vulnerabilities(ssh_info)
+        
+        result = {
+            'ssh_info': ssh_info,
+            'vulnerability_info': vuln_info,
+            'risk_level': vuln_info.get('risk', 'Unknown') if vuln_info else 'Low'
+        }
+        
+        # Display vulnerability analysis
+        self.display_vulnerability_analysis(result)
+        
+        return result
+    
+    def parse_ssh_banner(self, banner):
+        """
+        Parse SSH banner to extract version and software information.
+        
+        Args:
+            banner (str): SSH banner string
+            
+        Returns:
+            dict: Parsed SSH information
+        """
+        import re
+        
+        # Common SSH banner format: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1
+        match = re.match(r'SSH-(\d+\.\d+)-(.+)', banner.strip())
+        
+        if not match:
+            return None
+            
+        protocol_version = match.group(1)
+        software_string = match.group(2)
+        
+        # Parse OpenSSH version
+        openssh_match = re.search(r'OpenSSH_(\d+\.\d+)(?:p(\d+))?', software_string)
+        
+        info = {
+            'protocol': protocol_version,
+            'software_string': software_string,
+            'raw_banner': banner
+        }
+        
+        if openssh_match:
+            version = openssh_match.group(1)
+            patch = openssh_match.group(2) if openssh_match.group(2) else ""
+            
+            info.update({
+                'software': 'OpenSSH',
+                'version': version,
+                'patch_level': patch,
+                'full_version': f"{version}p{patch}" if patch else version
+            })
+            
+            # Extract OS information
+            os_match = re.search(r'OpenSSH_[\d.p]+\s+(.+)', software_string)
+            if os_match:
+                info['os_info'] = os_match.group(1)
+                
+        return info
+    
+    def check_ssh_vulnerabilities(self, ssh_info):
+        """
+        Check if SSH version has known vulnerabilities.
+        
+        Args:
+            ssh_info (dict): Parsed SSH information
+            
+        Returns:
+            dict: Vulnerability information or None
+        """
+        if ssh_info.get('software') != 'OpenSSH':
+            return None
+            
+        version = ssh_info.get('version')
+        if not version:
+            return None
+            
+        # Known SSH vulnerabilities database
+        vulnerabilities = {
+            "9.3": {
+                "status": "Current", 
+                "vulnerabilities": [],
+                "risk": "Low",
+                "description": "Current version with latest security patches"
+            },
+            "8.9": {
+                "status": "Supported",
+                "vulnerabilities": [],
+                "risk": "Low",
+                "description": "Supported version with good security"
+            },
+            "8.8": {
+                "status": "Supported",
+                "vulnerabilities": [],
+                "risk": "Low",
+                "description": "Supported version with good security"
+            },
+            "8.0": {
+                "status": "Older",
+                "vulnerabilities": [
+                    "CVE-2021-41617: Potential information disclosure"
+                ],
+                "risk": "Medium",
+                "description": "Older version with minor vulnerabilities"
+            },
+            "7.4": {
+                "status": "Vulnerable",
+                "vulnerabilities": [
+                    "CVE-2018-15473: User enumeration via timing attack",
+                    "CVE-2018-20685: scp client command injection",
+                    "CVE-2019-6109: Missing character encoding in progress display",
+                    "CVE-2019-6111: scp client spoofing attack"
+                ],
+                "risk": "High",
+                "description": "Multiple serious vulnerabilities present",
+                "exploitation": {
+                    "user_enum": {
+                        "description": "Username enumeration via timing attack",
+                        "tool": "nmap --script ssh-user-enum",
+                        "method": "Timing-based username enumeration",
+                        "impact": "Allows attackers to identify valid usernames"
+                    }
+                }
+            },
+            "6.6": {
+                "status": "Vulnerable",
+                "vulnerabilities": [
+                    "CVE-2016-0777: Information leak in roaming code",
+                    "CVE-2016-0778: Buffer overflow in roaming code",
+                    "CVE-2015-5600: MaxAuthTries limit bypass"
+                ],
+                "risk": "Critical",
+                "description": "Critical vulnerabilities requiring immediate attention",
+                "exploitation": {
+                    "info_leak": {
+                        "description": "Information disclosure via roaming",
+                        "method": "Client-side roaming vulnerability",
+                        "impact": "Can leak private keys and sensitive data"
+                    }
+                }
+            },
+            "5.3": {
+                "status": "Critical",
+                "vulnerabilities": [
+                    "CVE-2010-4478: Plaintext recovery attack",
+                    "CVE-2010-5107: OSCP verification bypass",
+                    "Multiple legacy vulnerabilities"
+                ],
+                "risk": "Critical",
+                "description": "Legacy version with multiple critical vulnerabilities",
+                "exploitation": {
+                    "multiple": {
+                        "description": "Multiple critical vulnerabilities",
+                        "method": "Various attack vectors available",
+                        "impact": "Full system compromise possible"
+                    }
+                }
+            }
+        }
+        
+        # Check for exact version match first
+        if version in vulnerabilities:
+            return vulnerabilities[version]
+            
+        # Check for version ranges for older versions
+        try:
+            version_float = float(version)
+            
+            # Find vulnerabilities for older versions
+            for vuln_version, vuln_data in vulnerabilities.items():
+                try:
+                    if version_float <= float(vuln_version) and vuln_data['risk'] in ['High', 'Critical']:
+                        return vuln_data
+                except ValueError:
+                    continue
+        except ValueError:
+            pass
+                
+        return None
+    
+    def display_vulnerability_analysis(self, analysis):
+        """
+        Display SSH vulnerability analysis results.
+        
+        Args:
+            analysis (dict): Vulnerability analysis results
+        """
+        ssh_info = analysis.get('ssh_info', {})
+        vuln_info = analysis.get('vulnerability_info')
+        risk_level = analysis.get('risk_level', 'Unknown')
+        
+        print(f"\n{'='*50}")
+        print(f"🔍 SSH VULNERABILITY ANALYSIS")
+        print(f"{'='*50}")
+        
+        # Display SSH information
+        print(f"\n📋 SSH Information:")
+        print(f"   Protocol: SSH {ssh_info.get('protocol', 'Unknown')}")
+        print(f"   Software: {ssh_info.get('software', 'Unknown')}")
+        print(f"   Version: {ssh_info.get('version', 'Unknown')}")
+        if ssh_info.get('patch_level'):
+            print(f"   Patch Level: p{ssh_info.get('patch_level')}")
+        if ssh_info.get('os_info'):
+            print(f"   OS Info: {ssh_info.get('os_info')}")
+            
+        # Risk level with emoji
+        risk_emoji = {
+            'Low': '🟢',
+            'Medium': '🟡', 
+            'High': '🟠',
+            'Critical': '🔴',
+            'Unknown': '⚪'
+        }
+        
+        emoji = risk_emoji.get(risk_level, '⚪')
+        print(f"\n{emoji} Risk Level: {risk_level}")
+        
+        if vuln_info:
+            print(f"   Status: {vuln_info.get('status', 'Unknown')}")
+            print(f"   Description: {vuln_info.get('description', 'N/A')}")
+            
+            # Display vulnerabilities
+            vulnerabilities = vuln_info.get('vulnerabilities', [])
+            if vulnerabilities:
+                print(f"\n🚨 Known Vulnerabilities:")
+                for i, vuln in enumerate(vulnerabilities, 1):
+                    print(f"   {i}. {vuln}")
+                    
+            # Display exploitation info
+            exploitation = vuln_info.get('exploitation', {})
+            if exploitation:
+                print(f"\n⚠️  Exploitation Vectors (Educational):")
+                for attack_type, attack_info in exploitation.items():
+                    print(f"   📍 {attack_type.upper()}:")
+                    print(f"      Description: {attack_info.get('description', 'N/A')}")
+                    print(f"      Impact: {attack_info.get('impact', 'N/A')}")
+                    if 'tool' in attack_info:
+                        print(f"      Tool: {attack_info['tool']}")
+                        
+            # Remediation advice
+            self.show_ssh_remediation_advice(risk_level, ssh_info)
+        else:
+            print(f"\n✅ No known critical vulnerabilities for this version")
+            print(f"💡 Ensure version is up to date and properly configured")
+    
+    def show_ssh_remediation_advice(self, risk_level, ssh_info):
+        """
+        Show remediation advice based on risk level.
+        
+        Args:
+            risk_level (str): Risk level (Low, Medium, High, Critical)
+            ssh_info (dict): SSH information
+        """
+        print(f"\n🛠️  Remediation Recommendations:")
+        
+        if risk_level in ['High', 'Critical']:
+            print(f"\n🚨 URGENT ACTION REQUIRED:")
+            print(f"   1. Update SSH to OpenSSH 8.8+ immediately")
+            print(f"   2. Monitor SSH logs for suspicious activity")
+            print(f"   3. Consider temporarily restricting SSH access")
+            print(f"   4. Implement network-level access controls")
+            
+        print(f"\n🔧 SSH Hardening Checklist:")
+        print(f"   ✓ Update to latest OpenSSH version (8.8+ recommended)")
+        print(f"   ✓ Disable password authentication (use SSH keys only)")
+        print(f"   ✓ Change default SSH port (e.g., 2222)")
+        print(f"   ✓ Disable root login (PermitRootLogin no)")
+        print(f"   ✓ Implement fail2ban for brute force protection")
+        print(f"   ✓ Use AllowUsers/AllowGroups for access control")
+        print(f"   ✓ Enable detailed SSH logging")
+        print(f"   ✓ Use strong ciphers and key exchange algorithms")
+        
+        if risk_level == 'Critical':
+            print(f"\n⚠️  CRITICAL: Consider isolating this system until patched!")
     
     def run_ssh_security_tests(self, ssh_hosts):
         """
@@ -620,9 +919,10 @@ if __name__ == "__main__":
         print(f"1. Yes - Scan common ports ({common_ports_str})")
         print(f"2. Yes - Scan basic ports only ({basic_ports_str})")
         print("3. SSH Security Testing (scan port 22 and test SSH security)")
-        print("4. No - Exit")
+        print("4. SSH Vulnerability Analysis (analyze SSH versions without credential testing)")
+        print("5. No - Exit")
         
-        port_choice = input("\nChoose an option (1-4): ").strip()
+        port_choice = input("\nChoose an option (1-5): ").strip()
         
         if port_choice == "1":
             # Common port list from configuration
@@ -661,6 +961,32 @@ if __name__ == "__main__":
             if ssh_hosts:
                 print(f"\nFound {len(ssh_hosts)} hosts with SSH open: {ssh_hosts}")
                 scanner.run_ssh_security_tests(ssh_hosts)
+            else:
+                print("\nNo hosts found with SSH (port 22) open.")
+        elif port_choice == "4":
+            # SSH Vulnerability Analysis only
+            print("\n🔍 SSH Vulnerability Analysis Mode")
+            print("Scanning for SSH services (port 22)...")
+            ssh_results = scanner.scan_all_hosts_ports(ports=[22])
+            
+            # Find hosts with SSH open
+            ssh_hosts = [host for host, ports in ssh_results.items() if 22 in ports]
+            
+            if ssh_hosts:
+                print(f"\nFound {len(ssh_hosts)} hosts with SSH open: {ssh_hosts}")
+                print("\n🔍 Analyzing SSH vulnerabilities (no credential testing)...")
+                
+                for i, host in enumerate(ssh_hosts, 1):
+                    print(f"\n{'='*60}")
+                    print(f"Analyzing SSH host {i}/{len(ssh_hosts)}: {host}")
+                    print(f"{'='*60}")
+                    
+                    # Just do banner analysis without credential testing
+                    banner = scanner.banner_grab(host, 22)
+                    if "Error:" not in banner:
+                        scanner.analyze_ssh_vulnerabilities(banner)
+                    else:
+                        print(f"❌ Could not retrieve SSH banner from {host}")
             else:
                 print("\nNo hosts found with SSH (port 22) open.")
         else:

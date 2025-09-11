@@ -18,7 +18,9 @@ SSH_CONFIG = {
     'connection_timeout': 3,
     'banner_timeout': 5,
     'max_workers': 5,
-    'delay_between_attempts': 0.1  # seconds
+    'delay_between_attempts': 0.1,  # seconds
+    'auto_vulnerability_analysis': True,  # Automatically run vulnerability analysis
+    'show_exploitation_details': True  # Show detailed exploitation information
 }
 
 # Network scanning configuration
